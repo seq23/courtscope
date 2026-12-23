@@ -23,6 +23,7 @@
       "city-routes",
       "city-submissions",
       "admin-pipeline",
+      "login-guard",
       "model",
       "city-pipeline",
       "phase4-import",

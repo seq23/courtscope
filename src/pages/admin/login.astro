@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCloudflareEnv } from '../../lib/cloudflare-env';
+import { safeNext } from '../../lib/admin/login-guard';
 const error = Astro.url.searchParams.get('error');
 const setup = Astro.url.searchParams.get('setup');
-const next = Astro.url.searchParams.get('next') || '/admin';
+const next = safeNext(Astro.url.searchParams.get('next'));
 const env = getCloudflareEnv();
 const configured = Boolean(env.ADMIN_PASSWORD_HASH && env.ADMIN_SESSION_SECRET);
 ---
@@ -11,7 +12,9 @@ const configured = Boolean(env.ADMIN_PASSWORD_HASH && env.ADMIN_SESSION_SECRET);
   <section class="section"><div class="prose-width"><p class="eyebrow">Owner operations</p><h1>Sign in to CourtScope admin</h1><p>Admin access is server verified. The plaintext password is never stored in the browser or repository.</p>
     {!configured && <div class="notice error" role="alert"><strong>Admin access is not configured in this deployment.</strong> Add the encrypted Worker secrets <code>ADMIN_PASSWORD_HASH</code> and <code>ADMIN_SESSION_SECRET</code>, then redeploy.</div>}
     {setup === 'missing' && <div class="notice error" role="alert">The deployed Worker is missing its admin secrets. The password was not changed by the repository.</div>}
-    {error && <div class="notice error" role="alert">The password was not accepted by the currently deployed hash.</div>}
+    {error === 'locked' && <div class="notice error" role="alert">Too many sign-in attempts. Wait 15 minutes, then try again.</div>}
+    {error === 'unavailable' && <div class="notice error" role="alert">Sign-in is temporarily unavailable. Try again in a few minutes.</div>}
+    {error && error !== 'locked' && error !== 'unavailable' && <div class="notice error" role="alert">The password was not accepted by the currently deployed hash.</div>}
     <form class="card stacked-form" method="post" action="/api/admin/login"><input type="hidden" name="next" value={next}/><label>Password<input name="password" type="password" autocomplete="current-password" required disabled={!configured}/></label><button type="submit" disabled={!configured}>Sign in securely</button><a class="button secondary" href="/">Return to site</a></form>
   </div></section>
 </BaseLayout>

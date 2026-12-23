@@ -58,6 +58,12 @@
       "blocking": true
     },
     {
+      "id": "login-guard",
+      "command": "node --experimental-strip-types scripts/validate-login-guard.mjs",
+      "class": "security-ops",
+      "blocking": true
+    },
+    {
       "id": "model",
       "command": "npm run test:model",
       "class": "methodology",
